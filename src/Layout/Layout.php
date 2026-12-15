@@ -560,14 +560,15 @@ final class Layout
         $roots = $this->roots;
         // Resolve defaults after the complete declaration, so path() can supply the token.
         if ($this->inheritedToken !== null && $path !== null) {
+            $inherited = preg_quote($this->inheritedToken, '/');
             $token = $this->declaredPath ? null : GroupPath::derivedToken($this->name);
             if ($token !== null) {
-                $path = (string) preg_replace('/\{'.preg_quote($this->inheritedToken, '/').'([+?]*)\}/', '{'.$token.'$1}', $path);
+                $path = (string) preg_replace('/\{'.$inherited.'([+?]*)\}/', '{'.$token.'$1}', $path);
             } elseif (preg_match('/\{([A-Za-z_][A-Za-z0-9_]*)[+?]*\}/', $path, $match) === 1) {
                 $token = $match[1];
             }
             if ($token !== null) {
-                $rewrite = fn (string $value): string => (string) preg_replace_callback('/\{'.preg_quote($this->inheritedToken, '/').'([+?]*)\}|@'.preg_quote($this->inheritedToken, '/').'(?![A-Za-z0-9_])/', static fn (array $match): string => str_starts_with($match[0], '@') ? '@'.$token : '{'.$token.($match[1] ?? '').'}', $value);
+                $rewrite = fn (string $value): string => (string) preg_replace_callback('/\{'.$inherited.'([+?]*)\}|@'.$inherited.'(?![A-Za-z0-9_])/', static fn (array $match): string => str_starts_with($match[0], '@') ? '@'.$token : '{'.$token.($match[1] ?? '').'}', $value);
                 foreach ($frontend as $key => $value) {
                     if (is_string($value)) {
                         $frontend[$key] = $rewrite($value);
@@ -582,7 +583,7 @@ final class Layout
                     $kinds[$id] = clone $type;
                     $in = $type->toArray()['in'];
                     if ($in !== null) {
-                        $kinds[$id]->in((string) preg_replace_callback('/\{'.preg_quote($this->inheritedToken, '/').'([+?]*)\}|@'.preg_quote($this->inheritedToken, '/').'(?![A-Za-z0-9_])/', static fn (array $match): string => str_starts_with($match[0], '@') ? '@'.$token : '{'.$token.($match[1] ?? '').'}', $in));
+                        $kinds[$id]->in((string) preg_replace_callback('/\{'.$inherited.'([+?]*)\}|@'.$inherited.'(?![A-Za-z0-9_])/', static fn (array $match): string => str_starts_with($match[0], '@') ? '@'.$token : '{'.$token.($match[1] ?? '').'}', $in));
                     }
                 }
             }
