@@ -4,6 +4,7 @@ namespace Tey\Mod\Discovery;
 
 use Composer\Autoload\ClassLoader;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Tey\Mod\Exceptions\InvalidDiscoveryCache;
 use Tey\Mod\Layout\CompiledLayout;
@@ -306,7 +307,7 @@ final class Discovery
         }
 
         $this->source = 'scan';
-        $started = time();
+        $started = Carbon::now()->getTimestamp();
         $watched = new WatchedPaths;
 
         // A callback placement can name a related class from code no path covers.

@@ -2,6 +2,11 @@
 
 All notable changes to `mod` will be documented in this file.
 
+## Unreleased
+
+### Fixed
+- The automatic discovery cache's tests no longer fail when they run within a second or two of `composer install`. Apps are unaffected: a scan in the same second as a Composer write still isn't cached, and the next request writes it (#258).
+
 ## [0.14.0] - 2026-11-15
 
 ### Upgrading
