@@ -1,8 +1,10 @@
 <?php
 
+use Composer\Autoload\ClassLoader;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Carbon;
 use Tey\Mod\Discovery\Console\DiscoveryClearCommand;
 use Tey\Mod\Discovery\Discovery;
 use Tey\Mod\Discovery\DiscoveryOptions;
@@ -20,6 +22,8 @@ use Tey\Mod\Tests\TestCase;
  * Each "request" is a fresh Discovery, as each PHP request builds one. Fixture
  * files are written in the second the test runs, and a change in the same
  * second as a scan is never cached, so autoSettle() moves the tree into the past.
+ * A scan also watches this checkout's vendor/composer files, which CI writes
+ * just before the suite starts, so autoSettle() moves the clock past them too.
  */
 
 function autoTree(DiscoveryFixture $fx): CompiledLayout
@@ -35,9 +39,11 @@ function autoTree(DiscoveryFixture $fx): CompiledLayout
     return $fx->preset($definition);
 }
 
-/** Every path in the fixture in the past, a second later than the previous call, as real edits are. */
+/** Every path in the fixture in the past, a second later than the previous call, as real edits are; the clock past anything written before now. */
 function autoSettle(DiscoveryFixture $fx): void
 {
+    Carbon::setTestNow(Carbon::createFromTimestamp(time() + 2));
+
     static $calls = 0;
     $past = time() - 100 + $calls++;
     $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($fx->path(), FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
@@ -203,6 +209,16 @@ it('does not cache a scan that saw a change in the same second', DiscoveryFixtur
     autoRequest($fx, $layout);
 
     expect($scans->count)->toBe(2)
+        ->and(is_file($fx->path('bootstrap/cache/mod-discovery.auto.php')))->toBeFalse();
+}));
+
+it('does not cache a scan in the second Composer last wrote its autoloader', DiscoveryFixture::around(function (DiscoveryFixture $fx) {
+    $layout = autoTree($fx);
+    autoSettle($fx);
+    $composer = dirname((string) (new ReflectionClass(ClassLoader::class))->getFileName());
+    Carbon::setTestNow(Carbon::createFromTimestamp(max((int) filemtime($composer.'/installed.json'), (int) filemtime($composer.'/autoload_static.php'))));
+
+    expect(autoRequest($fx, $layout)->source())->toBe('scan')
         ->and(is_file($fx->path('bootstrap/cache/mod-discovery.auto.php')))->toBeFalse();
 }));
 
