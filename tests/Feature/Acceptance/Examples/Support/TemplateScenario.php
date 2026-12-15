@@ -3,7 +3,6 @@
 namespace Tey\Mod\Tests\Feature\Acceptance\Examples\Support;
 
 use Illuminate\Contracts\Console\Kernel;
-use Mockery\Matcher\Closure;
 use Pest\TestSuite;
 use Tey\Mod\Tests\Feature\Generation\Support\CommandResult;
 use Tey\Mod\Tests\Feature\Generation\Support\Workspace;
@@ -23,9 +22,13 @@ final class TemplateScenario
         return $case;
     }
 
-    public static function output(Workspace $workspace, string $expected): Closure
+    /**
+     * The end of a command's "created successfully" line, the part that reads the same on every OS.
+     * The bracketed path's form varies by OS, so tests check where the file went on disk instead.
+     */
+    public static function created(string $file): string
     {
-        return \Mockery::on(static fn (string $output): bool => str_contains(self::normalise($workspace, $output), self::normalise($workspace, $expected)));
+        return basename($file).'] created successfully.';
     }
 
     public static function normalise(Workspace $workspace, string $text): string

@@ -124,9 +124,7 @@ final class LayoutCompiler
         foreach ($relations as &$relation) {
             if (is_array($relation['scope'])) {
                 array_walk_recursive($relation['scope'], static function (&$value) use ($rename): void {
-                    if (is_string($value)) {
-                        $value = $rename[$value] ?? $value;
-                    }
+                    $value = $rename[$value] ?? $value;
                 });
             }
         }
@@ -416,13 +414,13 @@ final class LayoutCompiler
                 $namespace = $root['namespace'] === null ? null : trim($root['namespace'], '\\').'\\';
                 $path = CompiledRoot::normalisePath($root['path']);
                 $within = $isNamespace
-                    ? $namespace !== null && str_starts_with($namespace, $resolved['namespace'] ?? '')
+                    ? $namespace !== null && str_starts_with($namespace, $resolved['namespace'])
                     : Path::relative($resolved['path'], $path) !== null;
                 if (! $within) {
                     continue;
                 }
                 $equal = $equal || ($isNamespace
-                    ? $namespace === ($resolved['namespace'] ?? null)
+                    ? $namespace === $resolved['namespace']
                     : $path === $resolved['path']);
                 $exceptions[] = array_filter(['namespace' => $namespace, 'path' => $path], static fn (?string $value): bool => $value !== null);
             }

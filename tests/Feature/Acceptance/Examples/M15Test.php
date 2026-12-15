@@ -2,7 +2,7 @@
 
 use Pest\TestSuite;
 use Tey\Mod\Facades\Mod;
-use Tey\Mod\Tests\Feature\Generation\Support\CommandResult;
+use Tey\Mod\Tests\Feature\Acceptance\Examples\Support\TemplateScenario;
 use Tey\Mod\Tests\Feature\Generation\Support\Workspace;
 use Tey\Mod\Tests\TestCase;
 
@@ -32,21 +32,11 @@ it('M15 asks which flat form was intended and continues', function () {
         if (! $case instanceof TestCase) {
             throw new RuntimeException('M15 needs Testbench.');
         }
-        $createdOutput = '';
         $case->artisan('mod:tool', ['name' => 'Knowledge/Drive:Search'])
             ->expectsChoice("Modules don't nest. Which did you mean?", 'Knowledge:Drive/Search', ['Drive:Search', 'Knowledge:Drive/Search'])
-            ->expectsOutput(Mockery::on(function (string $output) use (&$createdOutput): bool {
-                if (! str_contains($output, 'created successfully.')) {
-                    return false;
-                }
-                $createdOutput = $output;
-
-                return true;
-            }))
+            ->expectsOutputToContain(TemplateScenario::created('app/Modules/Knowledge/Tools/Drive/Search.php'))
             ->assertSuccessful();
-        expect((new CommandResult(0, $createdOutput, $workspace->root->path))->normalisedOutput())
-            ->toContain('Tool [app/Modules/Knowledge/Tools/Drive/Search.php] created successfully.')
-            ->and($workspace->files())->toBe(['app/Modules/Knowledge/Tools/Drive/Search.php', 'stubs/mod.tool.stub'])
+        expect($workspace->files())->toBe(['app/Modules/Knowledge/Tools/Drive/Search.php', 'stubs/mod.tool.stub'])
             ->and(str_replace("\r\n", "\n", $workspace->read('app/Modules/Knowledge/Tools/Drive/Search.php')))->toBe("<?php\n\nnamespace App\\Modules\\Knowledge\\Tools\\Drive;\n\nclass Search\n{\n}\n");
     });
 });

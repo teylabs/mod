@@ -272,7 +272,7 @@ final readonly class InertiaEdits
             $lookups[] = ['../../'.explode('/**/', $pageGlob, 2)[0], $entries];
         }
         foreach ($this->packages?->all() ?? [] as $namespace => $directory) {
-            $lookups[] = ['../../'.Path::relative($this->basePath, $directory), $this->packages?->entries($namespace)];
+            $lookups[] = ['../../'.Path::relative($this->basePath, $directory), $this->packages->entries($namespace)];
         }
         foreach ($lookups as [$directory, $included]) {
             foreach (PageEntries::globs($directory, $this->extension(), $included) as $glob) {
@@ -345,7 +345,7 @@ final readonly class InertiaEdits
                 throw new \InvalidArgumentException('Package page paths must be inside the application.');
             }
             $prefix = '../../'.$relative.'/';
-            $entries = $options === '' ? $this->packages?->entries($namespace) : null;
+            $entries = $options === '' ? $this->packages->entries($namespace) : null;
             $glob = $entries === null ? json_encode($prefix.'**/*.'.$this->extension(), JSON_UNESCAPED_SLASHES) : $this->globArgument(rtrim($prefix, '/'), $entries);
             $maps[] = sprintf($this->text('page_map'), $glob.$options, json_encode($namespace.'::'), strlen($prefix));
         }
