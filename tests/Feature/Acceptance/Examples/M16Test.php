@@ -8,7 +8,7 @@ it('M16 offers the source option for a slash value in a terminal', function () {
         TemplateScenario::webhook($workspace, true);
         TemplateScenario::testCase()->artisan('mod:webhook', ['name' => 'Knowledge/Drive:FileChanged'])
             ->expectsConfirmation('[Drive] looks like a source. Use --source=Drive?', 'yes')
-            ->expectsOutput(TemplateScenario::output($workspace, 'Webhook [app/Modules/Knowledge/Webhooks/Drive/FileChanged.php] created successfully.'))
+            ->expectsOutputToContain(TemplateScenario::created('app/Modules/Knowledge/Webhooks/Drive/FileChanged.php'))
             ->assertSuccessful();
         expect($workspace->exists('app/Modules/Knowledge/Webhooks/Drive/FileChanged.php'))->toBeTrue();
     });

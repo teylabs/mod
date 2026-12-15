@@ -8,7 +8,7 @@ it('M1 asks for a missing module in a terminal', function () {
         TemplateScenario::tool($workspace);
         TemplateScenario::testCase()->artisan('mod:tool', ['name' => 'SearchDocuments'])
             ->expectsQuestion('Which module?', 'Agents')
-            ->expectsOutput(TemplateScenario::output($workspace, 'Tool [app/Modules/Agents/Tools/SearchDocuments.php] created successfully.'))
+            ->expectsOutputToContain(TemplateScenario::created('app/Modules/Agents/Tools/SearchDocuments.php'))
             ->assertSuccessful();
         expect(TemplateScenario::normalise($workspace, $workspace->read('app/Modules/Agents/Tools/SearchDocuments.php')))
             ->toBe(TemplateScenario::normalise($workspace, TemplateScenario::content('App\\Modules\\Agents\\Tools', 'SearchDocuments')));

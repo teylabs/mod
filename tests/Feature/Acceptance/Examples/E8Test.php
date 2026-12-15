@@ -10,7 +10,7 @@ it('E8 fills a source slot from its option or prompt', function (bool $interacti
             TemplateScenario::testCase()->artisan('mod:webhook', ['name' => 'Knowledge:FileChanged'])
                 ->expectsQuestion('Which source?', 'Drive')
                 ->expectsOutputToContain('Created new source Drive.')
-                ->expectsOutput(TemplateScenario::output($workspace, 'Webhook [app/Modules/Knowledge/Webhooks/Drive/FileChanged.php] created successfully.'))
+                ->expectsOutputToContain(TemplateScenario::created('app/Modules/Knowledge/Webhooks/Drive/FileChanged.php'))
                 ->assertSuccessful();
         } else {
             $result = $workspace->artisan('mod:webhook', ['name' => 'Knowledge:FileChanged', '--source' => 'Drive'])->assertSuccessful();

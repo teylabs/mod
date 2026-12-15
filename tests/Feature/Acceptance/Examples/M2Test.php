@@ -8,9 +8,10 @@ it('M2 suggests a likely typo in a terminal', function () {
         TemplateScenario::tool($workspace);
         TemplateScenario::testCase()->artisan('mod:tool', ['name' => 'Agnets:SearchDocuments'])
             ->expectsQuestion("Agnets doesn't exist. Did you mean Agents?", 'Agents')
-            ->expectsOutput(TemplateScenario::output($workspace, 'Tool [app/Modules/Agents/Tools/SearchDocuments.php] created successfully.'))
+            ->expectsOutputToContain(TemplateScenario::created('app/Modules/Agents/Tools/SearchDocuments.php'))
             ->assertSuccessful();
-        expect($workspace->exists('app/Modules/Agnets'))->toBeFalse();
+        expect($workspace->exists('app/Modules/Agents/Tools/SearchDocuments.php'))->toBeTrue()
+            ->and($workspace->exists('app/Modules/Agnets'))->toBeFalse();
     });
 });
 

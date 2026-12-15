@@ -18,7 +18,7 @@ it('E12 offers to drop placement in a terminal', function () {
         TemplateScenario::tool($workspace, 'laravel');
         TemplateScenario::testCase()->artisan('mod:tool', ['name' => 'Agents:SearchDocuments'])
             ->expectsConfirmation('Layout [laravel] takes no placement. Write app/Tools/SearchDocuments.php without [Agents:]?', 'yes')
-            ->expectsOutput(TemplateScenario::output($workspace, 'Tool [app/Tools/SearchDocuments.php] created successfully.'))
+            ->expectsOutputToContain(TemplateScenario::created('app/Tools/SearchDocuments.php'))
             ->assertSuccessful();
         expect($workspace->exists('app/Tools/SearchDocuments.php'))->toBeTrue();
     });
